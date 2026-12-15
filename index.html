@@ -1,59 +1,116 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studio de réels (test)</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Studio de réels</title>
+<meta name="description" content="Studio de réels : prépare, valide et analyse tes vidéos courtes.">
+<meta name="theme-color" content="#f7f5ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Studio">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f6f4;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e3e3df;--acc:#0a7d5a;--warn:#b76b00;--bad:#b3261e}
+:root{
+  --bg:#f7f5ff; --card:#ffffff; --ink:#0b0f26; --mute:#6b6f86; --line:#e7e2fb;
+  --acc:#8f6cf0; --acc-2:#7651db; --soft:#efeaff; --ok:#1f9d6b; --okbg:#dcf5ea;
+  --warn:#b7700a; --warnbg:#fdf0da; --bad:#d6336c; --badbg:#fbe3ea;
+  --r-lg:28px; --r-md:20px; --r-sm:14px;
+  --shadow:0 10px 30px -12px rgba(60,40,140,.25);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0b0f26; --card:#151a36; --ink:#f3f2ff; --mute:#9a9fbf; --line:#262d56;
+    --soft:#222a55; --okbg:#133a2b; --warnbg:#3d2d12; --badbg:#3d1a28; --shadow:none; }
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
-header{background:var(--ink);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-header h1{font-size:17px;margin:0}
-nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
-nav button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-size:14px;cursor:pointer}
-nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-main{padding:14px;max-width:860px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-.pill{font-size:12px;padding:3px 9px;border-radius:12px;background:#eee;color:var(--ink);white-space:nowrap}
-.pill.ok{background:#dff3ea;color:var(--acc)} .pill.warn{background:#fdf0dc;color:var(--warn)} .pill.bad{background:#f9dedc;color:var(--bad)}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto;padding:20px 18px}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
+h2{font-size:18px;font-weight:700;margin:0 0 10px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 18px}
+.card{background:var(--card);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .mute{color:var(--mute);font-size:13px}
-button.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer}
-button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-button.danger{background:var(--bad)}
-input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
-textarea{min-height:90px;resize:vertical}
-label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
-.checks label{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;margin:6px 0}
-.checks input{width:auto}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--soft);color:var(--acc-2);white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)} .pill.warn{background:var(--warnbg);color:var(--warn)} .pill.bad{background:var(--badbg);color:var(--bad)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:16px;padding:14px 20px;font-weight:700;font-size:15px;box-shadow:0 8px 20px -8px rgba(143,108,240,.8);transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.danger{background:var(--bad);box-shadow:none}
+.btn.block{width:100%}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:24px;font-weight:800;color:var(--acc-2)}
+.stat span{font-size:12px;color:var(--mute);font-weight:600}
+.vid{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;margin-bottom:10px;cursor:pointer;box-shadow:var(--shadow);transition:transform .1s}
+.vid:active{transform:scale(.99)}
+.thumb{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#b9a2ff,#8f6cf0);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;flex:none}
+.vid .t{font-weight:700;font-size:15px;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vid .m{font-size:13px;color:var(--mute)}
+.vid .end{margin-left:auto;flex:none}
+.empty{text-align:center;padding:36px 18px;color:var(--mute)}
+.empty .big{font-size:40px;margin-bottom:8px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(10px + env(safe-area-inset-bottom));z-index:10}
+nav.tabs button{background:none;border:0;color:var(--mute);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 10px;border-radius:14px;min-width:64px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--acc-2);background:var(--soft)}
+.fab{position:fixed;right:18px;bottom:calc(88px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;background:var(--acc);color:#fff;border:0;font-size:30px;font-weight:500;box-shadow:0 14px 30px -10px rgba(143,108,240,.9);z-index:9}
+label{display:block;font-size:13px;color:var(--mute);font-weight:600;margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:15px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+textarea{min-height:110px;resize:vertical}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:560px){.grid2{grid-template-columns:1fr}}
-.hide{display:none}
-.verdict{padding:10px 12px;border-radius:10px;margin-top:10px;font-size:14px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+.steps{display:flex;gap:6px;margin:6px 0 14px}
+.steps i{flex:1;height:6px;border-radius:6px;background:var(--line)}
+.steps i.on{background:var(--acc)}
+.check{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--line);margin-bottom:8px;cursor:pointer;font-size:15px;font-weight:500;user-select:none}
+.check input{width:22px;height:22px;accent-color:var(--acc);flex:none;margin:1px 0 0;padding:0}
+.check.on{border-color:var(--acc);background:var(--soft)}
+.verdict{border-radius:var(--r-md);padding:16px;margin-top:12px;font-weight:600;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 8px;font-weight:700;font-size:13px}
+.seg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
-.empty{text-align:center;color:var(--mute);padding:30px 10px}
+th,td{padding:11px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:600;font-size:12px}
+.back{background:none;border:0;color:var(--acc-2);font-weight:700;font-size:15px;padding:6px 0;margin-bottom:6px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;max-width:90%}
+.toast.show{opacity:1}
+.hide{display:none!important}
+.next{display:flex;gap:12px;align-items:center;padding:16px;border-radius:var(--r-md);background:linear-gradient(135deg,#8f6cf0,#b9a2ff);color:#fff;margin-bottom:14px;cursor:pointer;box-shadow:var(--shadow)}
+.next b{font-size:16px} .next span{font-size:13px;opacity:.9}
+.next .arrow{margin-left:auto;font-size:22px;font-weight:700}
+.sec{margin:22px 0 10px;font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 </style>
 </head>
 <body>
-<header>
-  <h1>Studio de réels · test</h1>
-  <span class="mute" style="color:#c9c9cf">Données gardées dans ce navigateur</span>
-</header>
-<nav>
-  <button data-v="list" class="on">Vidéos</button>
-  <button data-v="new">Nouvelle</button>
-  <button data-v="stats">Résultats</button>
-  <button data-v="data">Sauvegarde</button>
-</nav>
-<main>
-  <section id="v-list"></section>
+<div class="wrap">
+  <section id="v-home"></section>
+  <section id="v-list" class="hide"></section>
+  <section id="v-valid" class="hide"></section>
   <section id="v-edit" class="hide"></section>
-  <section id="v-new" class="hide"></section>
   <section id="v-stats" class="hide"></section>
   <section id="v-data" class="hide"></section>
-</main>
+</div>
+
+<button class="fab" id="fab" aria-label="Nouvelle vidéo">+</button>
+
+<nav class="tabs" id="tabs">
+  <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg>Accueil</button>
+  <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="8" rx="2"/></svg>Vidéos</button>
+  <button data-v="valid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/></svg>Valider</button>
+  <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Résultats</button>
+  <button data-v="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Sauvegarde</button>
+</nav>
+<div class="toast" id="toast"></div>
 
 <script>
 const KEY = 'studio-reels-v1';
@@ -62,7 +119,7 @@ const FORMATS = ['Animation','Vidéo IA','Vidéo tournée'];
 const PILLARS = ['Exercices','Séances express','Mythes & erreurs'];
 const CHECKS = [
   ['hook','Accroche claire dans les 3 premières secondes'],
-  ['format','Format 9:16, sous-titres lisibles'],
+  ['format','Format 9:16 et sous-titres lisibles'],
   ['duree','Durée entre 15 et 60 secondes'],
   ['original','Contenu original, rien repris d\'une autre vidéo'],
   ['ia','Label « créé par IA » prévu si l\'image est réaliste'],
@@ -70,162 +127,257 @@ const CHECKS = [
   ['securite','Prudence indiquée si l\'exercice peut blesser'],
   ['audio','Musique et voix libres d\'utilisation']
 ];
+const ICON_EMPTY = '🎬';
 
 let db = load();
+let current = 'home';
 let editingId = null;
+let filterStatus = 'Tous';
 
 function load(){
   try{ const raw = localStorage.getItem(KEY); if(raw){ const d = JSON.parse(raw); if(d && Array.isArray(d.items)) return d; } }catch(e){}
   return {items:[]};
 }
-function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){}
-}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){} }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmt(n){ return (n===''||n==null)?'—':Number(n).toLocaleString('fr-CH'); }
+function toast(msg){
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+function doneCount(it){ return CHECKS.filter(([k])=>it.checks && it.checks[k]).length; }
+function statusPill(s){
+  const cls = s==='Publiée'?'ok':(s==='À valider'?'warn':'');
+  return `<span class="pill ${cls}">${esc(s)}</span>`;
+}
+function verdictFor(it){
+  const d = doneCount(it);
+  if(d===CHECKS.length) return {bg:'var(--okbg)', col:'var(--ok)', txt:'Tout est prêt : tu peux publier telle quelle.'};
+  if(d>=5) return {bg:'var(--warnbg)', col:'var(--warn)', txt:'Presque prête : corrige les points non cochés.'};
+  return {bg:'var(--badbg)', col:'var(--bad)', txt:'À modifier : plusieurs points ne sont pas validés.'};
+}
 
 function show(v){
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
-  ['list','edit','new','stats','data'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hide', x!==v));
+  current = v;
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  ['home','list','valid','edit','stats','data'].forEach(x=>{
+    const el = document.getElementById('v-'+(x==='valid'?'valid':x));
+    el.classList.toggle('hide', x!==v);
+  });
+  document.getElementById('fab').classList.toggle('hide', v==='edit' || v==='data' || v==='stats');
+  if(v==='home') renderHome();
   if(v==='list') renderList();
-  if(v==='new') renderNew();
+  if(v==='valid') renderValid();
   if(v==='stats') renderStats();
   if(v==='data') renderData();
-  window.scrollTo(0,0);
+  window.scrollTo({top:0,behavior:'instant'});
 }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.getElementById('fab').onclick=()=>openEdit(null);
 
-function verdictFor(it){
-  const done = CHECKS.filter(([k])=>it.checks && it.checks[k]).length;
-  if(done===CHECKS.length) return {bg:'#dff3ea', txt:'Tous les points sont validés : publication possible telle quelle.'};
-  if(done>=5) return {bg:'#fdf0dc', txt:'Presque prête : corrige les points non cochés avant de publier.'};
-  return {bg:'#f9dedc', txt:'À modifier : plusieurs points ne sont pas validés.'};
+function nextAction(){
+  const toValidate = db.items.filter(x=>x.status==='À valider');
+  if(toValidate.length) return {title:`${toValidate.length} vidéo(s) à valider`, sub:'Vérifie la checklist et décide', go:()=>show('valid')};
+  const ideas = db.items.filter(x=>x.status==='Idée' || x.status==='Script');
+  if(ideas.length) return {title:`${ideas.length} idée(s) à avancer`, sub:'Écris le script de la prochaine', go:()=>show('list')};
+  return {title:'Ajoute ta première idée', sub:'Appuie sur + pour commencer', go:()=>openEdit(null)};
+}
+
+function renderHome(){
+  const sec = document.getElementById('v-home');
+  const count = s=>db.items.filter(x=>x.status===s).length;
+  const na = nextAction();
+  sec.innerHTML = `
+    <h1>Studio de réels</h1>
+    <p class="sub">Ton espace pour préparer et suivre tes vidéos</p>
+    <div class="next" id="nextBtn"><div><b>${esc(na.title)}</b><br><span>${esc(na.sub)}</span></div><div class="arrow">›</div></div>
+    <div class="stats">
+      <div class="stat"><b>${count('Idée')+count('Script')}</b><span>En préparation</span></div>
+      <div class="stat"><b>${count('À valider')}</b><span>À valider</span></div>
+      <div class="stat"><b>${count('Publiée')}</b><span>Publiées</span></div>
+    </div>
+    <div class="sec">Dernières vidéos</div>
+    ${db.items.length? db.items.slice(-3).reverse().map(vidCard).join('') : `<div class="card empty"><div class="big">${ICON_EMPTY}</div>Aucune vidéo pour le moment.<br>Appuie sur + pour ajouter une idée.</div>`}
+  `;
+  document.getElementById('nextBtn').onclick = na.go;
+  sec.querySelectorAll('.vid').forEach(c=>c.onclick=()=>openEdit(c.dataset.id));
+}
+
+function vidCard(it){
+  const letter = (it.title||'?').trim().charAt(0).toUpperCase();
+  return `<div class="vid" data-id="${it.id}">
+    <div class="thumb">${esc(letter)}</div>
+    <div style="min-width:0">
+      <div class="t">${esc(it.title||'Sans titre')}</div>
+      <div class="m">${esc(it.pillar||'')} · ${esc(it.format||'')}</div>
+    </div>
+    <div class="end">${statusPill(it.status)}</div>
+  </div>`;
 }
 
 function renderList(){
   const sec = document.getElementById('v-list');
-  const f = sec.dataset.filter || 'Tous';
-  let html = `<div class="row" style="margin-bottom:10px"><select id="flt" style="width:auto">
-    ${['Tous',...STATUS].map(s=>`<option ${s===f?'selected':''}>${s}</option>`).join('')}</select>
-    <button class="btn" id="addBtn">+ Nouvelle vidéo</button></div>`;
-  const items = db.items.filter(it=> f==='Tous' || it.status===f);
-  if(!items.length) html += `<div class="card empty">Aucune vidéo pour l'instant. Ajoute ta première idée.</div>`;
-  items.slice().reverse().forEach(it=>{
-    const pillCls = it.status==='Publiée'?'ok':(it.status==='À valider'?'warn':'');
-    html += `<div class="card" data-id="${it.id}" style="cursor:pointer">
-      <div class="row"><strong>${esc(it.title||'Sans titre')}</strong><span class="pill ${pillCls}">${esc(it.status)}</span></div>
-      <div class="mute">${esc(it.pillar||'')} · ${esc(it.format||'')}${it.decision?' · décision : '+esc(it.decision):''}</div>
-    </div>`;
-  });
-  sec.innerHTML = html;
-  sec.dataset.filter = f;
-  document.getElementById('flt').onchange = e=>{ sec.dataset.filter=e.target.value; renderList(); };
-  document.getElementById('addBtn').onclick = ()=>show('new');
-  sec.querySelectorAll('.card[data-id]').forEach(c=>c.onclick=()=>openEdit(c.dataset.id));
+  const chips = ['Tous',...STATUS].map(s=>`<button class="chip ${s===filterStatus?'on':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+  const items = db.items.filter(it=> filterStatus==='Tous' || it.status===filterStatus);
+  sec.innerHTML = `
+    <h1>Vidéos</h1>
+    <p class="sub">${db.items.length} vidéo(s) au total</p>
+    <div class="chips">${chips}</div>
+    ${items.length? items.slice().reverse().map(vidCard).join('') : `<div class="card empty"><div class="big">${ICON_EMPTY}</div>Rien dans cette étape.</div>`}
+  `;
+  sec.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ filterStatus=c.dataset.s; renderList(); });
+  sec.querySelectorAll('.vid').forEach(c=>c.onclick=()=>openEdit(c.dataset.id));
 }
 
-function formHTML(it){
-  const pills = PILLARS.map(p=>`<option ${it.pillar===p?'selected':''}>${p}</option>`).join('');
-  const fmts = FORMATS.map(p=>`<option ${it.format===p?'selected':''}>${p}</option>`).join('');
-  const sts = STATUS.map(p=>`<option ${it.status===p?'selected':''}>${p}</option>`).join('');
-  const dec = ['','Publier telle quelle','Modifier avant publication','Rejeter'].map(p=>`<option ${it.decision===p?'selected':''}>${p}</option>`).join('');
-  const checks = CHECKS.map(([k,l])=>`<label><input type="checkbox" data-check="${k}" ${it.checks&&it.checks[k]?'checked':''}> ${esc(l)}</label>`).join('');
-  const v = verdictFor(it);
-  return `
-  <label>Titre</label><input id="f-title" value="${esc(it.title)}">
-  <div class="grid2">
-    <div><label>Pilier</label><select id="f-pillar">${pills}</select></div>
-    <div><label>Format</label><select id="f-format">${fmts}</select></div>
-  </div>
-  <label>Statut</label><select id="f-status">${sts}</select>
-  <label>Script (texte dit ou affiché)</label><textarea id="f-script">${esc(it.script)}</textarea>
-  <div class="card checks" style="margin-top:12px"><strong>Checklist avant publication</strong>${checks}
-    <div class="verdict" style="background:${v.bg}">${v.txt}</div>
-  </div>
-  <label>Décision finale</label><select id="f-decision">${dec}</select>
-  <label>Notes (ce qu'il faut modifier, ce qui a marché)</label><textarea id="f-notes">${esc(it.notes)}</textarea>
-  <div class="card"><strong>Résultats après publication</strong>
-    <div class="grid2">
-      <div><label>Plateforme</label><input id="f-platform" value="${esc(it.platform)}" placeholder="TikTok"></div>
-      <div><label>Date de publication</label><input id="f-date" type="date" value="${esc(it.date)}"></div>
-      <div><label>Vues</label><input id="f-views" type="number" min="0" value="${esc(it.views)}"></div>
-      <div><label>Likes</label><input id="f-likes" type="number" min="0" value="${esc(it.likes)}"></div>
-      <div><label>Rétention moyenne (%)</label><input id="f-ret" type="number" min="0" max="100" value="${esc(it.retention)}"></div>
-      <div><label>Abonnés gagnés</label><input id="f-follow" type="number" value="${esc(it.followers)}"></div>
-    </div>
-  </div>`;
-}
-
-function readForm(it){
-  it.title = document.getElementById('f-title').value.trim();
-  it.pillar = document.getElementById('f-pillar').value;
-  it.format = document.getElementById('f-format').value;
-  it.status = document.getElementById('f-status').value;
-  it.script = document.getElementById('f-script').value;
-  it.decision = document.getElementById('f-decision').value;
-  it.notes = document.getElementById('f-notes').value;
-  it.platform = document.getElementById('f-platform').value;
-  it.date = document.getElementById('f-date').value;
-  it.views = document.getElementById('f-views').value;
-  it.likes = document.getElementById('f-likes').value;
-  it.retention = document.getElementById('f-ret').value;
-  it.followers = document.getElementById('f-follow').value;
-  it.checks = it.checks || {};
-  document.querySelectorAll('[data-check]').forEach(c=>it.checks[c.dataset.check]=c.checked);
-  it.updated = new Date().toISOString();
+function renderValid(){
+  const sec = document.getElementById('v-valid');
+  const items = db.items.filter(x=>x.status==='À valider');
+  sec.innerHTML = `
+    <h1>Valider</h1>
+    <p class="sub">Vérifie chaque vidéo avant de la publier toi-même</p>
+    ${items.length? items.map(it=>`<div class="vid" data-id="${it.id}">
+        <div class="thumb">${esc((it.title||'?').charAt(0).toUpperCase())}</div>
+        <div style="min-width:0"><div class="t">${esc(it.title||'Sans titre')}</div>
+        <div class="m">${doneCount(it)}/${CHECKS.length} points validés</div></div>
+        <div class="end"><span class="pill">Ouvrir</span></div></div>`).join('')
+      : `<div class="card empty"><div class="big">✅</div>Rien à valider pour l'instant.<br>Quand une vidéo est prête, passe-la en « À valider ».</div>`}
+  `;
+  sec.querySelectorAll('.vid').forEach(c=>c.onclick=()=>openEdit(c.dataset.id));
 }
 
 function openEdit(id){
   editingId = id;
-  const it = db.items.find(x=>x.id===id);
+  const isNew = !id;
+  const it = isNew ? {id:uid(), title:'', pillar:PILLARS[0], format:FORMATS[0], status:'Idée', script:'', notes:'', checks:{}, platform:'TikTok', date:'', views:'', likes:'', retention:'', followers:'', decision:''}
+                   : db.items.find(x=>x.id===id);
+  if(!it) return;
   const sec = document.getElementById('v-edit');
+  const opt = (arr,val)=>arr.map(p=>`<option ${p===val?'selected':''}>${esc(p)}</option>`).join('');
+  const checks = CHECKS.map(([k,l])=>`<label class="check ${it.checks&&it.checks[k]?'on':''}"><input type="checkbox" data-check="${k}" ${it.checks&&it.checks[k]?'checked':''}><span>${esc(l)}</span></label>`).join('');
+  const v = verdictFor(it);
+  const d = doneCount(it);
   sec.innerHTML = `
-    <div class="row" style="margin-bottom:10px"><button class="btn ghost" id="back">← Retour</button>
-    <button class="btn" id="saveBtn">Enregistrer</button></div>
-    <div class="card">${formHTML(it)}</div>
-    <div class="row"><button class="btn danger" id="delBtn">Supprimer</button><span class="mute" id="delMsg"></span></div>`;
-  ['list','edit','new','stats','data'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hide', x!=='edit'));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v==='list'));
-  document.getElementById('back').onclick=()=>show('list');
-  document.getElementById('saveBtn').onclick=()=>{ readForm(it); save(); openEdit(id); document.getElementById('delMsg').textContent='Enregistré.'; };
-  let armed=false;
-  document.getElementById('delBtn').onclick=()=>{
-    if(!armed){ armed=true; document.getElementById('delBtn').textContent='Confirmer la suppression'; document.getElementById('delMsg').textContent='Clique encore pour supprimer définitivement.'; return; }
-    db.items = db.items.filter(x=>x.id!==id); save(); show('list');
-  };
-}
+    <button class="back" id="back">‹ Retour</button>
+    <h1>${isNew?'Nouvelle vidéo':esc(it.title||'Vidéo')}</h1>
+    <p class="sub">${isNew?'Commence par une idée, tu complèteras le reste ensuite':statusPill(it.status)}</p>
 
-function renderNew(){
-  const sec = document.getElementById('v-new');
-  const it = {id:uid(), title:'', pillar:PILLARS[0], format:FORMATS[0], status:'Idée', script:'', notes:'', checks:{}, platform:'TikTok', date:'', views:'', likes:'', retention:'', followers:'', decision:''};
-  sec.innerHTML = `<div class="card"><strong>Nouvelle vidéo</strong>${formHTML(it)}
-    <div class="row" style="margin-top:12px"><button class="btn ghost" id="cancel">Annuler</button><button class="btn" id="create">Créer</button></div></div>`;
-  document.getElementById('cancel').onclick=()=>show('list');
-  document.getElementById('create').onclick=()=>{
-    readForm(it); if(!it.title){ document.getElementById('f-title').focus(); return; }
-    db.items.push(it); save(); openEdit(it.id);
+    <div class="card">
+      <h2>1 · L'idée</h2>
+      <label>Titre</label><input id="f-title" value="${esc(it.title)}" placeholder="Ex. Squat : l'erreur à éviter">
+      <div class="grid2">
+        <div><label>Pilier</label><select id="f-pillar">${opt(PILLARS,it.pillar)}</select></div>
+        <div><label>Format</label><select id="f-format">${opt(FORMATS,it.format)}</select></div>
+      </div>
+      <label>Étape</label><select id="f-status">${opt(STATUS,it.status)}</select>
+      <label>Script</label><textarea id="f-script" placeholder="Le texte dit ou affiché">${esc(it.script)}</textarea>
+    </div>
+
+    <div class="card">
+      <h2>2 · Checklist avant publication</h2>
+      <div class="steps">${CHECKS.map((_,i)=>`<i class="${i<d?'on':''}"></i>`).join('')}</div>
+      <p class="mute" style="margin:0 0 10px">${d}/${CHECKS.length} points validés</p>
+      <div id="checks">${checks}</div>
+      <div class="verdict" style="background:${v.bg};color:${v.col}">${v.txt}</div>
+    </div>
+
+    <div class="card">
+      <h2>3 · Ta décision</h2>
+      <div class="seg" id="seg">
+        ${['Publier telle quelle','Modifier avant publication','Rejeter'].map(x=>`<button data-d="${esc(x)}" class="${it.decision===x?'on':''}">${esc(x)}</button>`).join('')}
+      </div>
+      <label>Notes (ce qu'il faut modifier, ce qui a marché)</label>
+      <textarea id="f-notes">${esc(it.notes)}</textarea>
+    </div>
+
+    <div class="card">
+      <h2>4 · Résultats après publication</h2>
+      <div class="grid2">
+        <div><label>Plateforme</label><input id="f-platform" value="${esc(it.platform)}"></div>
+        <div><label>Date</label><input id="f-date" type="date" value="${esc(it.date)}"></div>
+        <div><label>Vues</label><input id="f-views" type="number" min="0" value="${esc(it.views)}"></div>
+        <div><label>Likes</label><input id="f-likes" type="number" min="0" value="${esc(it.likes)}"></div>
+        <div><label>Rétention (%)</label><input id="f-ret" type="number" min="0" max="100" value="${esc(it.retention)}"></div>
+        <div><label>Abonnés gagnés</label><input id="f-follow" type="number" value="${esc(it.followers)}"></div>
+      </div>
+    </div>
+
+    <button class="btn block" id="saveBtn">Enregistrer</button>
+    <div style="height:12px"></div>
+    ${isNew?'':`<button class="btn danger block" id="delBtn">Supprimer cette vidéo</button>`}
+  `;
+  ['home','list','valid','stats','data'].forEach(x=>document.getElementById('v-'+x).classList.add('hide'));
+  sec.classList.remove('hide');
+  document.getElementById('fab').classList.add('hide');
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('on'));
+  window.scrollTo({top:0,behavior:'instant'});
+
+  let decision = it.decision;
+  sec.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{
+    decision = (decision===b.dataset.d)?'':b.dataset.d;
+    sec.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on', x.dataset.d===decision));
+  });
+  sec.querySelectorAll('[data-check]').forEach(c=>c.onchange=()=>{
+    c.closest('.check').classList.toggle('on', c.checked);
+    const n = sec.querySelectorAll('[data-check]:checked').length;
+    sec.querySelectorAll('.steps i').forEach((s,i)=>s.classList.toggle('on', i<n));
+    sec.querySelector('.steps + p').textContent = n+'/'+CHECKS.length+' points validés';
+    const vv = verdictFor({checks: Object.fromEntries([...sec.querySelectorAll('[data-check]')].map(x=>[x.dataset.check, x.checked]))});
+    const box = sec.querySelector('.verdict'); box.style.background = vv.bg; box.style.color = vv.col; box.textContent = vv.txt;
+  });
+
+  document.getElementById('back').onclick=()=>show(current==='edit'?'list':current);
+  document.getElementById('saveBtn').onclick=()=>{
+    it.title = document.getElementById('f-title').value.trim();
+    if(!it.title){ toast('Donne un titre à la vidéo'); document.getElementById('f-title').focus(); return; }
+    it.pillar = document.getElementById('f-pillar').value;
+    it.format = document.getElementById('f-format').value;
+    it.status = document.getElementById('f-status').value;
+    it.script = document.getElementById('f-script').value;
+    it.decision = decision;
+    it.notes = document.getElementById('f-notes').value;
+    it.platform = document.getElementById('f-platform').value;
+    it.date = document.getElementById('f-date').value;
+    it.views = document.getElementById('f-views').value;
+    it.likes = document.getElementById('f-likes').value;
+    it.retention = document.getElementById('f-ret').value;
+    it.followers = document.getElementById('f-follow').value;
+    it.checks = {};
+    sec.querySelectorAll('[data-check]').forEach(c=>it.checks[c.dataset.check]=c.checked);
+    it.updated = new Date().toISOString();
+    if(isNew) db.items.push(it);
+    save();
+    toast('Enregistré ✓');
+    show('list');
   };
+  const del = document.getElementById('delBtn');
+  if(del){
+    let armed=false;
+    del.onclick=()=>{
+      if(!armed){ armed=true; del.textContent='Appuie encore pour confirmer'; return; }
+      db.items = db.items.filter(x=>x.id!==id); save(); toast('Vidéo supprimée'); show('list');
+    };
+  }
 }
 
 function renderStats(){
   const sec = document.getElementById('v-stats');
   const pub = db.items.filter(x=>x.views!=='' && x.views!=null);
-  let html = '';
+  let html = `<h1>Résultats</h1><p class="sub">Compare tes vidéos selon ce que tu as décidé</p>`;
   if(!pub.length){
-    html = `<div class="card empty">Pas encore de résultats. Renseigne les vues après chaque publication : les comparaisons apparaîtront ici.</div>`;
+    html += `<div class="card empty"><div class="big">📈</div>Pas encore de résultats.<br>Renseigne les vues après chaque publication.</div>`;
   } else {
     const groups = {};
     pub.forEach(x=>{ const k = x.decision || 'Non décidé'; (groups[k]=groups[k]||[]).push(x); });
-    html += `<div class="card"><strong>Moyenne par décision</strong><table><tr><th>Décision</th><th>Vidéos</th><th>Vues moyennes</th><th>Rétention moyenne</th></tr>`;
+    html += `<div class="card"><h2>Moyennes par décision</h2><table><tr><th>Décision</th><th>Vidéos</th><th>Vues</th><th>Rétention</th></tr>`;
     Object.entries(groups).forEach(([k,arr])=>{
       const avgV = Math.round(arr.reduce((s,x)=>s+Number(x.views||0),0)/arr.length);
       const rets = arr.filter(x=>x.retention!=='').map(x=>Number(x.retention));
       const avgR = rets.length? Math.round(rets.reduce((a,b)=>a+b,0)/rets.length)+' %':'—';
       html += `<tr><td>${esc(k)}</td><td>${arr.length}</td><td>${fmt(avgV)}</td><td>${avgR}</td></tr>`;
     });
-    html += `</table><p class="mute">Compare seulement quand tu as au moins 3 à 5 vidéos par groupe : avant, c'est trop tôt pour conclure.</p></div>`;
-    html += `<div class="card"><strong>Détail</strong><table><tr><th>Vidéo</th><th>Vues</th><th>Rétention</th><th>Abonnés</th></tr>`;
+    html += `</table><p class="mute">Compare à partir de 3 à 5 vidéos par groupe : avant, c'est trop tôt pour conclure.</p></div>`;
+    html += `<div class="card"><h2>Détail</h2><table><tr><th>Vidéo</th><th>Vues</th><th>Rétention</th><th>Abonnés</th></tr>`;
     pub.slice().reverse().forEach(x=>{ html += `<tr><td>${esc(x.title)}</td><td>${fmt(x.views)}</td><td>${x.retention!==''?esc(x.retention)+' %':'—'}</td><td>${fmt(x.followers)}</td></tr>`; });
     html += `</table></div>`;
   }
@@ -235,31 +387,35 @@ function renderStats(){
 function renderData(){
   const sec = document.getElementById('v-data');
   sec.innerHTML = `
-    <div class="card"><strong>Exporter</strong>
-      <p class="mute">Copie ce texte et garde-le dans une note : c'est ta sauvegarde.</p>
-      <textarea id="exp" readonly style="min-height:140px">${esc(JSON.stringify(db))}</textarea>
-      <div class="row" style="margin-top:8px"><button class="btn" id="copy">Copier</button><span class="mute" id="cmsg"></span></div>
+    <h1>Sauvegarde</h1>
+    <p class="sub">Tes données restent dans ce navigateur. Sauvegarde-les pour ne rien perdre.</p>
+    <div class="card">
+      <h2>Exporter</h2>
+      <p class="mute">Copie ce texte et garde-le dans une note.</p>
+      <textarea id="exp" readonly style="min-height:120px;font-size:12px">${esc(JSON.stringify(db))}</textarea>
+      <div style="margin-top:12px"><button class="btn block" id="copy">Copier la sauvegarde</button></div>
     </div>
-    <div class="card"><strong>Importer</strong>
-      <p class="mute">Colle une sauvegarde ici. Elle remplacera les données actuelles.</p>
-      <textarea id="imp" placeholder="Colle la sauvegarde ici"></textarea>
-      <div class="row" style="margin-top:8px"><button class="btn ghost" id="doImp">Importer</button><span class="mute" id="imsg"></span></div>
+    <div class="card">
+      <h2>Importer</h2>
+      <p class="mute">Colle une sauvegarde. Elle remplacera les données actuelles.</p>
+      <textarea id="imp" placeholder="Colle ici la sauvegarde"></textarea>
+      <div style="margin-top:12px"><button class="btn ghost block" id="doImp">Importer</button></div>
     </div>`;
   document.getElementById('copy').onclick = async ()=>{
     const t = document.getElementById('exp'); t.select();
-    try{ await navigator.clipboard.writeText(t.value); document.getElementById('cmsg').textContent='Copié.'; }
-    catch(e){ document.getElementById('cmsg').textContent='Copie manuellement le texte sélectionné.'; }
+    try{ await navigator.clipboard.writeText(t.value); toast('Copié ✓'); }
+    catch(e){ toast('Sélectionne le texte et copie-le'); }
   };
   document.getElementById('doImp').onclick = ()=>{
     try{
       const d = JSON.parse(document.getElementById('imp').value);
       if(!d || !Array.isArray(d.items)) throw new Error();
-      db = d; save(); document.getElementById('imsg').textContent='Importé : '+db.items.length+' vidéo(s).';
-    }catch(e){ document.getElementById('imsg').textContent='Sauvegarde invalide.'; }
+      db = d; save(); toast('Importé : '+db.items.length+' vidéo(s)'); show('home');
+    }catch(e){ toast('Sauvegarde invalide'); }
   };
 }
 
-show('list');
+show('home');
 </script>
 </body>
 </html>
