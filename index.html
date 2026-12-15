@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio de réels (test)</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e3e3df;--acc:#0a7d5a;--warn:#b76b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header{background:var(--ink);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header h1{font-size:17px;margin:0}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+nav button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-size:14px;cursor:pointer}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{padding:14px;max-width:860px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{font-size:12px;padding:3px 9px;border-radius:12px;background:#eee;color:var(--ink);white-space:nowrap}
+.pill.ok{background:#dff3ea;color:var(--acc)} .pill.warn{background:#fdf0dc;color:var(--warn)} .pill.bad{background:#f9dedc;color:var(--bad)}
+.mute{color:var(--mute);font-size:13px}
+button.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.danger{background:var(--bad)}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.checks label{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;margin:6px 0}
+.checks input{width:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.hide{display:none}
+.verdict{padding:10px 12px;border-radius:10px;margin-top:10px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio de réels · test</h1>
+  <span class="mute" style="color:#c9c9cf">Données gardées dans ce navigateur</span>
+</header>
+<nav>
+  <button data-v="list" class="on">Vidéos</button>
+  <button data-v="new">Nouvelle</button>
+  <button data-v="stats">Résultats</button>
+  <button data-v="data">Sauvegarde</button>
+</nav>
+<main>
+  <section id="v-list"></section>
+  <section id="v-edit" class="hide"></section>
+  <section id="v-new" class="hide"></section>
+  <section id="v-stats" class="hide"></section>
+  <section id="v-data" class="hide"></section>
+</main>
+
+<script>
+const KEY = 'studio-reels-v1';
+const STATUS = ['Idée','Script','Vidéo prête','À valider','Publiée'];
+const FORMATS = ['Animation','Vidéo IA','Vidéo tournée'];
+const PILLARS = ['Exercices','Séances express','Mythes & erreurs'];
+const CHECKS = [
+  ['hook','Accroche claire dans les 3 premières secondes'],
+  ['format','Format 9:16, sous-titres lisibles'],
+  ['duree','Durée entre 15 et 60 secondes'],
+  ['original','Contenu original, rien repris d\'une autre vidéo'],
+  ['ia','Label « créé par IA » prévu si l\'image est réaliste'],
+  ['promesse','Aucune promesse médicale ou de résultat garanti'],
+  ['securite','Prudence indiquée si l\'exercice peut blesser'],
+  ['audio','Musique et voix libres d\'utilisation']
+];
+
+let db = load();
+let editingId = null;
+
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw){ const d = JSON.parse(raw); if(d && Array.isArray(d.items)) return d; } }catch(e){}
+  return {items:[]};
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){}
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmt(n){ return (n===''||n==null)?'—':Number(n).toLocaleString('fr-CH'); }
+
+function show(v){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  ['list','edit','new','stats','data'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hide', x!==v));
+  if(v==='list') renderList();
+  if(v==='new') renderNew();
+  if(v==='stats') renderStats();
+  if(v==='data') renderData();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+function verdictFor(it){
+  const done = CHECKS.filter(([k])=>it.checks && it.checks[k]).length;
+  if(done===CHECKS.length) return {bg:'#dff3ea', txt:'Tous les points sont validés : publication possible telle quelle.'};
+  if(done>=5) return {bg:'#fdf0dc', txt:'Presque prête : corrige les points non cochés avant de publier.'};
+  return {bg:'#f9dedc', txt:'À modifier : plusieurs points ne sont pas validés.'};
+}
+
+function renderList(){
+  const sec = document.getElementById('v-list');
+  const f = sec.dataset.filter || 'Tous';
+  let html = `<div class="row" style="margin-bottom:10px"><select id="flt" style="width:auto">
+    ${['Tous',...STATUS].map(s=>`<option ${s===f?'selected':''}>${s}</option>`).join('')}</select>
+    <button class="btn" id="addBtn">+ Nouvelle vidéo</button></div>`;
+  const items = db.items.filter(it=> f==='Tous' || it.status===f);
+  if(!items.length) html += `<div class="card empty">Aucune vidéo pour l'instant. Ajoute ta première idée.</div>`;
+  items.slice().reverse().forEach(it=>{
+    const pillCls = it.status==='Publiée'?'ok':(it.status==='À valider'?'warn':'');
+    html += `<div class="card" data-id="${it.id}" style="cursor:pointer">
+      <div class="row"><strong>${esc(it.title||'Sans titre')}</strong><span class="pill ${pillCls}">${esc(it.status)}</span></div>
+      <div class="mute">${esc(it.pillar||'')} · ${esc(it.format||'')}${it.decision?' · décision : '+esc(it.decision):''}</div>
+    </div>`;
+  });
+  sec.innerHTML = html;
+  sec.dataset.filter = f;
+  document.getElementById('flt').onchange = e=>{ sec.dataset.filter=e.target.value; renderList(); };
+  document.getElementById('addBtn').onclick = ()=>show('new');
+  sec.querySelectorAll('.card[data-id]').forEach(c=>c.onclick=()=>openEdit(c.dataset.id));
+}
+
+function formHTML(it){
+  const pills = PILLARS.map(p=>`<option ${it.pillar===p?'selected':''}>${p}</option>`).join('');
+  const fmts = FORMATS.map(p=>`<option ${it.format===p?'selected':''}>${p}</option>`).join('');
+  const sts = STATUS.map(p=>`<option ${it.status===p?'selected':''}>${p}</option>`).join('');
+  const dec = ['','Publier telle quelle','Modifier avant publication','Rejeter'].map(p=>`<option ${it.decision===p?'selected':''}>${p}</option>`).join('');
+  const checks = CHECKS.map(([k,l])=>`<label><input type="checkbox" data-check="${k}" ${it.checks&&it.checks[k]?'checked':''}> ${esc(l)}</label>`).join('');
+  const v = verdictFor(it);
+  return `
+  <label>Titre</label><input id="f-title" value="${esc(it.title)}">
+  <div class="grid2">
+    <div><label>Pilier</label><select id="f-pillar">${pills}</select></div>
+    <div><label>Format</label><select id="f-format">${fmts}</select></div>
+  </div>
+  <label>Statut</label><select id="f-status">${sts}</select>
+  <label>Script (texte dit ou affiché)</label><textarea id="f-script">${esc(it.script)}</textarea>
+  <div class="card checks" style="margin-top:12px"><strong>Checklist avant publication</strong>${checks}
+    <div class="verdict" style="background:${v.bg}">${v.txt}</div>
+  </div>
+  <label>Décision finale</label><select id="f-decision">${dec}</select>
+  <label>Notes (ce qu'il faut modifier, ce qui a marché)</label><textarea id="f-notes">${esc(it.notes)}</textarea>
+  <div class="card"><strong>Résultats après publication</strong>
+    <div class="grid2">
+      <div><label>Plateforme</label><input id="f-platform" value="${esc(it.platform)}" placeholder="TikTok"></div>
+      <div><label>Date de publication</label><input id="f-date" type="date" value="${esc(it.date)}"></div>
+      <div><label>Vues</label><input id="f-views" type="number" min="0" value="${esc(it.views)}"></div>
+      <div><label>Likes</label><input id="f-likes" type="number" min="0" value="${esc(it.likes)}"></div>
+      <div><label>Rétention moyenne (%)</label><input id="f-ret" type="number" min="0" max="100" value="${esc(it.retention)}"></div>
+      <div><label>Abonnés gagnés</label><input id="f-follow" type="number" value="${esc(it.followers)}"></div>
+    </div>
+  </div>`;
+}
+
+function readForm(it){
+  it.title = document.getElementById('f-title').value.trim();
+  it.pillar = document.getElementById('f-pillar').value;
+  it.format = document.getElementById('f-format').value;
+  it.status = document.getElementById('f-status').value;
+  it.script = document.getElementById('f-script').value;
+  it.decision = document.getElementById('f-decision').value;
+  it.notes = document.getElementById('f-notes').value;
+  it.platform = document.getElementById('f-platform').value;
+  it.date = document.getElementById('f-date').value;
+  it.views = document.getElementById('f-views').value;
+  it.likes = document.getElementById('f-likes').value;
+  it.retention = document.getElementById('f-ret').value;
+  it.followers = document.getElementById('f-follow').value;
+  it.checks = it.checks || {};
+  document.querySelectorAll('[data-check]').forEach(c=>it.checks[c.dataset.check]=c.checked);
+  it.updated = new Date().toISOString();
+}
+
+function openEdit(id){
+  editingId = id;
+  const it = db.items.find(x=>x.id===id);
+  const sec = document.getElementById('v-edit');
+  sec.innerHTML = `
+    <div class="row" style="margin-bottom:10px"><button class="btn ghost" id="back">← Retour</button>
+    <button class="btn" id="saveBtn">Enregistrer</button></div>
+    <div class="card">${formHTML(it)}</div>
+    <div class="row"><button class="btn danger" id="delBtn">Supprimer</button><span class="mute" id="delMsg"></span></div>`;
+  ['list','edit','new','stats','data'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hide', x!=='edit'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v==='list'));
+  document.getElementById('back').onclick=()=>show('list');
+  document.getElementById('saveBtn').onclick=()=>{ readForm(it); save(); openEdit(id); document.getElementById('delMsg').textContent='Enregistré.'; };
+  let armed=false;
+  document.getElementById('delBtn').onclick=()=>{
+    if(!armed){ armed=true; document.getElementById('delBtn').textContent='Confirmer la suppression'; document.getElementById('delMsg').textContent='Clique encore pour supprimer définitivement.'; return; }
+    db.items = db.items.filter(x=>x.id!==id); save(); show('list');
+  };
+}
+
+function renderNew(){
+  const sec = document.getElementById('v-new');
+  const it = {id:uid(), title:'', pillar:PILLARS[0], format:FORMATS[0], status:'Idée', script:'', notes:'', checks:{}, platform:'TikTok', date:'', views:'', likes:'', retention:'', followers:'', decision:''};
+  sec.innerHTML = `<div class="card"><strong>Nouvelle vidéo</strong>${formHTML(it)}
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="cancel">Annuler</button><button class="btn" id="create">Créer</button></div></div>`;
+  document.getElementById('cancel').onclick=()=>show('list');
+  document.getElementById('create').onclick=()=>{
+    readForm(it); if(!it.title){ document.getElementById('f-title').focus(); return; }
+    db.items.push(it); save(); openEdit(it.id);
+  };
+}
+
+function renderStats(){
+  const sec = document.getElementById('v-stats');
+  const pub = db.items.filter(x=>x.views!=='' && x.views!=null);
+  let html = '';
+  if(!pub.length){
+    html = `<div class="card empty">Pas encore de résultats. Renseigne les vues après chaque publication : les comparaisons apparaîtront ici.</div>`;
+  } else {
+    const groups = {};
+    pub.forEach(x=>{ const k = x.decision || 'Non décidé'; (groups[k]=groups[k]||[]).push(x); });
+    html += `<div class="card"><strong>Moyenne par décision</strong><table><tr><th>Décision</th><th>Vidéos</th><th>Vues moyennes</th><th>Rétention moyenne</th></tr>`;
+    Object.entries(groups).forEach(([k,arr])=>{
+      const avgV = Math.round(arr.reduce((s,x)=>s+Number(x.views||0),0)/arr.length);
+      const rets = arr.filter(x=>x.retention!=='').map(x=>Number(x.retention));
+      const avgR = rets.length? Math.round(rets.reduce((a,b)=>a+b,0)/rets.length)+' %':'—';
+      html += `<tr><td>${esc(k)}</td><td>${arr.length}</td><td>${fmt(avgV)}</td><td>${avgR}</td></tr>`;
+    });
+    html += `</table><p class="mute">Compare seulement quand tu as au moins 3 à 5 vidéos par groupe : avant, c'est trop tôt pour conclure.</p></div>`;
+    html += `<div class="card"><strong>Détail</strong><table><tr><th>Vidéo</th><th>Vues</th><th>Rétention</th><th>Abonnés</th></tr>`;
+    pub.slice().reverse().forEach(x=>{ html += `<tr><td>${esc(x.title)}</td><td>${fmt(x.views)}</td><td>${x.retention!==''?esc(x.retention)+' %':'—'}</td><td>${fmt(x.followers)}</td></tr>`; });
+    html += `</table></div>`;
+  }
+  sec.innerHTML = html;
+}
+
+function renderData(){
+  const sec = document.getElementById('v-data');
+  sec.innerHTML = `
+    <div class="card"><strong>Exporter</strong>
+      <p class="mute">Copie ce texte et garde-le dans une note : c'est ta sauvegarde.</p>
+      <textarea id="exp" readonly style="min-height:140px">${esc(JSON.stringify(db))}</textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="copy">Copier</button><span class="mute" id="cmsg"></span></div>
+    </div>
+    <div class="card"><strong>Importer</strong>
+      <p class="mute">Colle une sauvegarde ici. Elle remplacera les données actuelles.</p>
+      <textarea id="imp" placeholder="Colle la sauvegarde ici"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" id="doImp">Importer</button><span class="mute" id="imsg"></span></div>
+    </div>`;
+  document.getElementById('copy').onclick = async ()=>{
+    const t = document.getElementById('exp'); t.select();
+    try{ await navigator.clipboard.writeText(t.value); document.getElementById('cmsg').textContent='Copié.'; }
+    catch(e){ document.getElementById('cmsg').textContent='Copie manuellement le texte sélectionné.'; }
+  };
+  document.getElementById('doImp').onclick = ()=>{
+    try{
+      const d = JSON.parse(document.getElementById('imp').value);
+      if(!d || !Array.isArray(d.items)) throw new Error();
+      db = d; save(); document.getElementById('imsg').textContent='Importé : '+db.items.length+' vidéo(s).';
+    }catch(e){ document.getElementById('imsg').textContent='Sauvegarde invalide.'; }
+  };
+}
+
+show('list');
+</script>
+</body>
+</html>
